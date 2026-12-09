@@ -1,5 +1,11 @@
 # Organize Downloads
 
+[![PowerShell Gallery](https://img.shields.io/powershellgallery/v/organize_downloads?label=PowerShell%20Gallery&color=0078D6&cacheSeconds=3600)](https://www.powershellgallery.com/packages/organize_downloads/1.1.3)
+[![GitHub Release](https://img.shields.io/github/v/release/2civics/Organize-Downloads?label=GitHub%20Release&color=2EA44F&cacheSeconds=3600)](https://github.com/2civics/Organize-Downloads/releases/tag/v1.1.3)
+[![PowerShell 5.1 | 7.x](https://img.shields.io/badge/PowerShell-5.1%20%7C%207.x-5391FE)](https://www.powershellgallery.com/packages/organize_downloads/1.1.3)
+[![Platform Windows](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6)](https://github.com/2civics/Organize-Downloads)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 A silent background PowerShell utility that sorts files in your Windows `Downloads` folder into 17 category directories and purges stale clutter files after 30 days.
 
 ![Organized Downloads Folder](assets/downloads-organized.png)
@@ -18,9 +24,17 @@ A silent background PowerShell utility that sorts files in your Windows `Downloa
 .\organize_downloads.ps1 -Path "D:\Downloads" -RetentionDays 14
 ```
 
-## Task Scheduler (Hidden Window)
-- **Program/script:** `powershell.exe`
-- **Arguments:** `-WindowStyle Hidden -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "C:\Path\To\organize_downloads.ps1"`
+## Task Scheduler Setup
+Run the following PowerShell snippet to create an hourly, hidden-window scheduled task under your user account:
+
+```powershell
+$ScriptPath = "C:\Path\To\organize_downloads.ps1"
+$Action     = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-WindowStyle Hidden -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$ScriptPath`""
+$Trigger    = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Hours 1)
+$Settings   = New-ScheduledTaskSettingsSet -Hidden -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
+
+Register-ScheduledTask -TaskName "Organize Downloads" -Action $Action -Trigger $Trigger -Settings$Settings -Description "Silently organizes Downloads and purges stale clutter files." -Force
+```
 
 ## License
 MIT License - Copyright (c) 2026 waresoft.
