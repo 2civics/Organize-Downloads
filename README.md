@@ -8,7 +8,10 @@
 
 A silent background PowerShell utility that sorts files in your Windows `Downloads` folder into 17 category directories and purges stale clutter files after 30 days.
 
+> **Headless Execution:** This script has **no GUI, terminal output, or notifications**. It runs completely silently in the background—the only visible change is the organized folder structure in File Explorer.
+
 ![Organized Downloads Folder](assets/downloads-organized.png)
+*Representative example of a `Downloads` folder in File Explorer after the script runs (the utility itself produces no visual interface or console output).*
 
 ## Features
 - **Zero-Window Execution:** Hides its own console window on startup via the Win32 `ShowWindow` API and suppresses all output streams.
@@ -19,6 +22,9 @@ A silent background PowerShell utility that sorts files in your Windows `Downloa
 - **Cross-Version Compatible:** Works on Windows PowerShell 5.1 and PowerShell 7.x.
 
 ## Usage
+
+Run the script directly or pass custom parameters. Because it operates silently with no visual feedback, verify results by checking your target directory in File Explorer:
+
 ```powershell
 .\organize_downloads.ps1
 .\organize_downloads.ps1 -Path "D:\Downloads" -RetentionDays 14
@@ -47,13 +53,14 @@ Waits 30 seconds after Windows boots, runs once, and repeats every hour thereaft
 ```powershell
 $ScriptPath = "C:\Path\To\organize_downloads.ps1"
 $Action     = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-WindowStyle Hidden -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$ScriptPath`""
-$Trigger    = New-ScheduledTaskTrigger -AtStartup$Trigger.Delay = "PT30S"
+$Trigger    = New-ScheduledTaskTrigger -AtStartup
+$Trigger.Delay = "PT30S"
 $Trigger.Repetition.Interval = "PT1H"
 $Settings   = New-ScheduledTaskSettingsSet -Hidden -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
 
-Register-ScheduledTask -TaskName "Organize Downloads (Startup)" -Action $Action -Trigger $Trigger -Settings$Settings -Description "Silently organizes Downloads and purges stale clutter files 30 seconds after startup and hourly thereafter." -Force
+Register-ScheduledTask -TaskName "Organize Downloads (Startup)" -Action $Action -Trigger $Trigger -Settings $Settings -Description "Silently organizes Downloads and purges stale clutter files 30 seconds after startup and hourly thereafter." -Force
 ```
 
 ## License
 
-Licensed under the [MIT License](LICENSE) — Copyright (c) 2026 Danny Wareham (`waresoft` / `2civics`)..
+Licensed under the [MIT License](LICENSE) — Copyright (c) 2026 Danny Wareham (`waresoft` / `2civics`).
