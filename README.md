@@ -24,16 +24,34 @@ A silent background PowerShell utility that sorts files in your Windows `Downloa
 .\organize_downloads.ps1 -Path "D:\Downloads" -RetentionDays 14
 ```
 
-## Task Scheduler Setup
-Run the following PowerShell snippet to create an hourly, hidden-window scheduled task under your user account:
+## Automation (Windows Task Scheduler)
+
+Update `$ScriptPath` to match where you saved `organize_downloads.ps1`, then run **one** of the options below in PowerShell.
+
+### Option 1: Run Hourly
+
+Runs immediately upon registration and repeats every hour.
 
 ```powershell
 $ScriptPath = "C:\Path\To\organize_downloads.ps1"
 $Action     = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-WindowStyle Hidden -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$ScriptPath`""
-$Trigger    = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Hours 1)
-$Settings   = New-ScheduledTaskSettingsSet -Hidden -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
+$Trigger    = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Hours 1)$Settings   = New-ScheduledTaskSettingsSet -Hidden -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
 
 Register-ScheduledTask -TaskName "Organize Downloads" -Action $Action -Trigger $Trigger -Settings$Settings -Description "Silently organizes Downloads and purges stale clutter files." -Force
+```
+
+### Option 2: Run at Startup + Hourly (Optional)
+
+Waits 30 seconds after Windows boots, runs once, and repeats every hour thereafter. *(Requires an Administrator PowerShell prompt.)*
+
+```powershell
+$ScriptPath = "C:\Path\To\organize_downloads.ps1"
+$Action     = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-WindowStyle Hidden -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$ScriptPath`""
+$Trigger    = New-ScheduledTaskTrigger -AtStartup$Trigger.Delay = "PT30S"
+$Trigger.Repetition.Interval = "PT1H"
+$Settings   = New-ScheduledTaskSettingsSet -Hidden -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable
+
+Register-ScheduledTask -TaskName "Organize Downloads (Startup)" -Action $Action -Trigger $Trigger -Settings$Settings -Description "Silently organizes Downloads and purges stale clutter files 30 seconds after startup and hourly thereafter." -Force
 ```
 
 ## License
