@@ -37,4 +37,5 @@ Register-ScheduledTask -TaskName "Organize Downloads" -Action $Action -Trigger $
 ```
 
 ## License
-MIT License - Copyright (c) 2026 waresoft.
+
+Licensed under the [MIT License](LICENSE) — Copyright (c) 2026 Danny Wareham (`waresoft` / `2civics`)..
