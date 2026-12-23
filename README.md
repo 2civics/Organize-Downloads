@@ -61,7 +61,7 @@ $Settings   = New-ScheduledTaskSettingsSet -Hidden -AllowStartIfOnBatteries -Don
 Register-ScheduledTask -TaskName "Organize Downloads (Startup)" -Action $Action -Trigger $Trigger -Settings $Settings -Description "Silently organizes Downloads and purges stale clutter files 30 seconds after startup and hourly thereafter." -Force
 ```
 
-### What's New in v1.1.4
+### What's New in v1.1.5
 
 - **Code signing:** Now signed with Microsoft Azure Artifact Signing (Authenticode).
 - **No functional changes:** Same code and behavior as the previous version—this patch bump is strictly to ship the signed release.
